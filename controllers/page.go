@@ -6,18 +6,18 @@ import (
 	"strings"
 	"text/template"
 
-	"github.com/bradfitz/gomemcache/memcache"
+	"github.com/jjamieson1/stock-performance/appcontext"
+	"github.com/jjamieson1/stock-performance/services"
 )
 
 type Celestial struct {
-	Cache *memcache.Client
+	AppCtx *appcontext.AppContext
 }
 
-func NewCelestialCache(cacheServer string) (error, *Celestial) {
-	celestial := &Celestial{
-		Cache: memcache.New(cacheServer),
+func NewCelestial(appCtx *appcontext.AppContext) *Celestial {
+	return &Celestial{
+		AppCtx: appCtx,
 	}
-	return nil, celestial
 }
 
 func (c Celestial) Index(w http.ResponseWriter, r *http.Request) {
@@ -47,6 +47,11 @@ func (c Celestial) Index(w http.ResponseWriter, r *http.Request) {
 		"Title":   "Planner [Alpha]",
 		"Heading": menu.MenuItems[0].Name,
 		"Content": "Testing purpose only",
+	}
+
+	err = services.GetData("VFV.TO")
+	if err != nil {
+		log.Printf("error getting stock data: %v", err)
 	}
 
 	err = template.Execute(w, data)

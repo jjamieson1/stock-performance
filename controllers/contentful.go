@@ -13,7 +13,7 @@ import (
 
 func (c Celestial) GetMenuItems() (menu models.Menu, status int, err error) {
 
-	menuBytes, err := c.Cache.Get("menu_items")
+	menuBytes, err := c.AppCtx.Cache.Get("menu_items")
 	if err == nil && menuBytes != nil {
 		println("cache hit for menu items")
 		if unmarshalErr := json.Unmarshal(menuBytes.Value, &menu); unmarshalErr == nil {
@@ -51,7 +51,7 @@ func (c Celestial) GetMenuItems() (menu models.Menu, status int, err error) {
 			return menu, status, marshalErr
 		}
 
-		err = c.Cache.Set(&memcache.Item{
+		err = c.AppCtx.Cache.Set(&memcache.Item{
 			Key:        "menu_items",
 			Value:      menuBytes,
 			Expiration: 3600, // Cache for 1 hour
